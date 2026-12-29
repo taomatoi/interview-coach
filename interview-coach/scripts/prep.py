@@ -2,6 +2,7 @@
 """Offline, dependency-free interview snapshot validator and renderer."""
 import argparse
 from coach import validate_learning, validate_record, practice_count, held, redact, correction, mastery, summary_debrief
+from coach import progress_counts, gap_id, gap_totals, protected_ids, child_held
 from collections import Counter
 import html
 import json
@@ -55,7 +56,7 @@ def check_probes(it,policy,main):
     used=set()
     texts=set()
     for child in children:
-        require(isinstance(child,dict) and set(child)<={'id','question','practice','prepared'},q+' invalid follow-up record')
+        require(isinstance(child,dict) and set(child)<={'id','question','practice','prepared','try_at','private_until_attempt','withheld','safe_question'},q+' invalid follow-up record')
         key=child.get('id')
         require(present(key) and re.fullmatch(re.escape(q)+r'\.[1-9][0-9]*',key),q+' invalid child ID')
         require(key not in used,'Duplicate ID '+key)
@@ -81,7 +82,7 @@ def check_plan_item(it,policy):
         return
     g=it['dig']
     require(policy=='normal' and isinstance(g,dict),q+' restricted or invalid gap record')
-    require(set(g)<={'state','gap','asked','note','source','event','unknowns','basis'},q+' unknown gap field')
+    require(set(g)<={'state','gap','asked','note','source','event','unknowns','basis','gap_id','group_token'},q+' unknown gap field')
     require(present(g.get('gap')),q+' missing gap')
     require(g.get('state') in ('asking','proposed','confirmed','closed'),q+' invalid gap state')
     asked=g.get('asked')
@@ -99,6 +100,7 @@ def review_plan(d):
     """Return IDs for scheduling and possible repeats. No automatic story swaps or writes."""
     require(d['policy']=='normal','Restricted: no generated plan')
     minutes=d.get('minutes')
+    counts=gap_totals(d['items'])
     work=[]; later=[]; checks=[]; groups={}; gaps=[]; trials=[]
     for it in d['items']:
         if it['status']=='skip':
@@ -111,7 +113,7 @@ def review_plan(d):
         if 'dig' in it:
             g=it['dig']
             gaps.append({'id':q,'state':g['state'],'asked':len(g['asked']),
-                         'remaining':3-len(g['asked']) if g['state']=='asking' else 0})
+                         'remaining':3-counts[gap_id(it)] if g['state']=='asking' else 0})
         if task in ('own','later') or (task=='auto' and it['status']=='own'):
             later.append(q)
             continue
@@ -135,7 +137,7 @@ def review_plan(d):
         elif it.get('dig',{}).get('state') in ('closed','proposed','confirmed'):
             need={'closed':'gap','proposed':'confirm','confirmed':'apply'}[it['dig']['state']]
         elif it.get('dig',{}).get('state')=='asking':
-            need='wait' if it['dig']['asked'] else 'clarify'
+            need='wait' if it['dig']['asked'] else ('gap' if counts[gap_id(it)]>=3 else 'clarify')
         elif assessed in ('retry','supported','selected','reassess'):need='retry' if assessed!='reassess' else 'assess'
         else:need={'blocked':'identify_gap','shape':'structure','unknown':'assess'}[rating]
         rank=(0 if task!='auto' else 1,0 if it.get('tier','core')=='core' else 1,
@@ -157,7 +159,7 @@ def review_plan(d):
             left-=row['minutes']
         queue.append(row)
     return {'mastery':{i['id']:mastery(i) for i in d['items'] if i['status']!='skip'},'original':[x['id'] for x in d['items']],'suggested':queue,'later':later,
-            'optional':checks,'no_hints':trials,'unallocated':left,'gaps':gaps,
+            'optional':checks,'no_hints':trials+[p['id'] for i in d['items'] for p in i.get('probes',[]) if child_held(i,p)],'unallocated':left,'gaps':gaps,
             'repeat_candidates':[v for v in groups.values() if len(v)>1]}
 def check(d):
     require(isinstance(d,dict),'Expected an object')
@@ -167,6 +169,8 @@ def check(d):
     require(d['policy'] in ('normal','self-only','prohibited'),'Unknown policy')
     require(isinstance(d.get('items'),list),'Missing items')
     require(isinstance(d.get('show_probes',False),bool),'show_probes must be boolean')
+    require(isinstance(d.get('no_hints',False),bool),'no_hints must be boolean')
+    require(isinstance(d.get('logistics',{}),dict),'logistics must be an object')
     if 'minutes' in d:
         require(type(d['minutes']) is int and d['minutes']>=0,'minutes must be nonnegative integer')
     seen=set()
@@ -193,13 +197,15 @@ def check(d):
         require(it['label'] in SOURCES,q+' invalid source label')
         if it['label'] in ('Official','Reported','Historical'):
             require(present(it.get('source')),q+' missing attribution')
+        if 'withheld' in it:
+            require(it['withheld'] in ('ready','own') and it['status'] not in ('ready','own'),q+' reconcile withheld draft before restoring')
         check_probes(it,d['policy'],main)
         check_plan_item(it,d['policy'])
         validate_learning(it)
         for k,v in it.items():
             if k in ('probes','dig','attempts','evidence_versions','try_at','recheck','corrected_at'):
                 continue
-            if k in ('behavioral','include_in_study','private_until_attempt'):
+            if k in ('behavioral','include_in_study','private_until_attempt','safe_question'):
                 require(type(v) is bool,q+' '+k+' must be boolean')
                 continue
             if k=='cues':
@@ -234,19 +240,25 @@ def check(d):
     return d
 def summary(d):
     w=LANG[d['lang']]
-    c=Counter(i['status'] for i in d['items'])
-    n=sum(bool(practice_count(i)) for i in d['items'])
-    return ' · '.join([f'{key} {c[state]}' for key,state in zip(w[7:12],STATES)]+[f'{w[6]} {n}'])
+    c=Counter(i.get('withheld',i['status']) for i in d['items'])
+    counts=progress_counts(d['items'])
+    labels={'en':['Withheld','Story selection','Main attempted','Independent','Follow-ups','Transfer'],
+           'zh':['已隐藏','已选材','主问已答','独立答对','练过追问','新题迁移'],
+           'zh-Hant':['已隱藏','已選材','主問已答','獨立答對','練過追問','新題遷移']}[d['lang']]
+    return ' · '.join([f'{k} {c[state]}' for k,state in zip(w[7:12],STATES)]
+        +[f"{w[6]} {counts['practiced']}"]
+        +[f'{k} {counts[name]}' for k,name in zip(labels,('withheld','selected','main','independent','followup','transfer'))])
+
 def visible(item):
     return item.get('include_in_study',True) and not held(item) and item['status']!='skip'
 
-def portable_state(d):
+def portable_state(d,no_hints=False):
     # A visible transfer file is part of the conversation. Do not reveal a blind attempt.
     require(d['policy']!='prohibited','No AI preparation permitted')
-    return check(redact(d))
+    return check(redact(d,no_hints))
 
-def portable(d):
-    d=portable_state(d)
+def portable(d,no_hints=False):
+    d=portable_state(d,no_hints)
     w=LANG[d['lang']]
     s=json.dumps(d,indent=2,ensure_ascii=False).replace('<',r'\u003c').replace(chr(96),r'\u0060')
     title,mode,remaining,transfer={
@@ -259,8 +271,11 @@ def portable(d):
     head=['# '+title+' · '+line(d['role']),mode+' · '+line(d['mode'])+
           ('    /    '+remaining+' · '+str(d['minutes']) if 'minutes' in d else ''),summary(d),w[5]+' — '+line(d['next'])]
     for tag,state in zip(w[7:12],('ready','own','pending','open','skip')):
-        ids=[i['id'] for i in d['items'] if i['status']==state]
+        ids=[i['id'] for i in d['items'] if i.get('withheld',i['status'])==state]
         if ids:head.append('**'+tag+'**　'+', '.join(ids))
+    hidden=[x['id'] for i in d['items'] for x in [i]+i.get('probes',[]) if x.get('withheld')]
+    if hidden:
+        head.append({'en':'Hidden drafts to reload','zh':'已隐藏，需重新提供原稿','zh-Hant':'已隱藏，需重新提供原稿'}[d['lang']]+' · '+', '.join(hidden))
     head.extend(['## '+transfer,'```json\n'+s+'\n```'])
     return '\n\n'.join(head)+'\n'
 CSS="""
@@ -278,8 +293,9 @@ def sheet(d):
     require(d['policy']=='normal','Restricted: no filled sheet')
     w=LANG[d['lang']]
     e=html.escape
-    cards=[i for i in d['items'] if visible(i) and i['status'] in ('ready','own')]
-    pending=[i['id'] for i in d['items'] if visible(i) and i['status']=='pending']
+    blocked=protected_ids(d['items'])
+    cards=[i for i in d['items'] if visible(i) and i['id'] not in blocked and i['status'] in ('ready','own')]
+    pending=[i['id'] for i in d['items'] if visible(i) and i['id'] not in blocked and i['status']=='pending']
     title=w[0]+' · '+e(d['role'])
     body=[f'<!doctype html><html lang="{d["lang"]}"><meta charset="utf-8">',
           '<meta name="viewport" content="width=device-width,initial-scale=1">',
@@ -338,7 +354,9 @@ def main():
     p.add_argument('file',nargs='?',type=Path)
     p.add_argument('--out',type=Path)
     p.add_argument('--patch',type=Path)
+    p.add_argument('--no-hints',action='store_true')
     a=p.parse_args()
+    if a.no_hints and a.action!='progress':p.error('--no-hints is for progress')
     if a.patch and a.action!='correct':p.error('Patch only applies to correct')
     if a.action=='example':
         print(json.dumps(EXAMPLE,ensure_ascii=False,indent=2))
@@ -371,7 +389,7 @@ def main():
             require(d['policy']!='prohibited','No AI preparation permitted')
             ext='.html' if a.action=='sheet' else '.md'
             require(a.out and a.out.suffix.lower()==ext,'Choose a new --out file with extension '+ext)
-            content=sheet(d) if a.action=='sheet' else portable(d)
+            content=sheet(d) if a.action=='sheet' else portable(d,a.no_hints)
             with a.out.open('x',encoding='utf-8') as out:
                 out.write(content)
         print(summary(d))

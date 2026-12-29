@@ -4,7 +4,7 @@ import argparse, io, json, os, re, shutil, subprocess, sys, tempfile, zipfile
 from pathlib import Path
 from xml.sax.saxutils import escape
 from xml.etree import ElementTree as ET
-from coach import practice_count
+from coach import protected_ids, progress_counts
 from prep import LANG, check, portable, require, sheet, unique, visible
 
 LABELS={
@@ -17,8 +17,9 @@ def content(d,cards=False):
     l=LABELS[d['lang']];w=LANG[d['lang']]
     yield 'Tag','INTERVIEW COACH     /     '+('CUE CARDS' if cards else 'FULL ANSWERS')
     yield 'Title',(w[0] if cards else l[0])+'  ·  '+d['role']
+    blocked=protected_ids(d['items'])
     for i in d['items']:
-        if not visible(i):continue
+        if not visible(i) or i['id'] in blocked:continue
         if i['status'] not in ('ready','own'):
             if not cards:
                 for z in i.get('probes',[]):
@@ -156,19 +157,33 @@ def pdf(d):
     require(data.startswith(b'%PDF-') and b'%%EOF' in data[-1024:],'Bad PDF')
     return data
 
-def deliver(d,out,only='answers,sheet,progress',ids=None):
+def deliver(d,out,only='answers,sheet,progress',ids=None,no_hints=False):
     check(d)
     require(d['policy']!='prohibited','No AI preparation permitted')
     modes={x.strip() for x in only.split(',')}
     require(modes and modes <= {'answers','sheet','html','pdf','progress'},'Unknown document')
     if 'sheet' in modes:modes=(modes-{'sheet'})|{'html','pdf'}
-    study=dict(d,items=[i for i in d['items'] if visible(i) and (ids is None or i['id'] in ids)])
+    blocked=protected_ids(d['items'])
+    all_ids={x['id'] for i in d['items'] for x in [i]+i.get('probes',[])}
     if ids is not None:
-        require(ids and ids<={i['id'] for i in d['items']},'Unknown main ID')
+        require(ids and ids<=all_ids,'Unknown question ID')
+    if no_hints or d.get('no_hints'):
+        modes &= {'progress'}
+    selected=[]
+    for i in d['items']:
+        if not visible(i) or i['id'] in blocked:continue
+        if ids is None or i['id'] in ids:
+            selected.append(i)
+        else:
+            children=[p for p in i.get('probes',[]) if p['id'] in ids and p.get('prepared')]
+            if children:selected.append(dict(i,status='open',probes=children))
+    study=dict(d,items=selected)
     allowed=d['policy']=='normal'
     ready=[i['id'] for i in study['items'] if i['status'] in ('ready','own')] if allowed else []
     pending=[i['id'] for i in study['items'] if i['status']=='pending'] if allowed else []
     notes=[];made=[]
+    if blocked:notes.append('Protected or linked branches omitted from study files: '+', '.join(sorted(blocked)))
+    if no_hints or d.get('no_hints'):notes.append('Neutral progress only. Reload withheld sources before drafting.')
     children=[z['id'] for i in study['items'] for z in i.get('probes',[]) if z.get('prepared')] if allowed else []
     if not ready and children:
         modes-={'html','pdf'}
@@ -189,7 +204,7 @@ def deliver(d,out,only='answers,sheet,progress',ids=None):
         except Exception as error:
             notes.append(ext+' unavailable ('+type(error).__name__+')')
             return False
-    if 'progress' in modes:attempt('progress','.md',lambda:portable(d))
+    if 'progress' in modes:attempt('progress','.md',lambda:portable(d,no_hints))
     if 'answers' in modes:
         if not attempt('answers','.docx',lambda:word(content(study))):
             attempt('answers','.md',lambda:markdown(study))
@@ -198,8 +213,7 @@ def deliver(d,out,only='answers,sheet,progress',ids=None):
         if not attempt('sheet','.pdf',lambda:pdf(study)) and 'html' not in modes:
             attempt('sheet','.html',lambda:sheet(study))
     return {'delivered':made,'child_answers':children if 'answers' in modes else [],'study_ids':ready if modes-{'progress'} else [],'pending':pending,
-            'prepared':sum(visible(i) and i['status']=='ready' for i in d['items']),
-            'practiced':sum(bool(practice_count(i)) for i in d['items']),'warnings':notes}
+            **progress_counts(d['items']),'warnings':notes}
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
@@ -207,11 +221,12 @@ def main():
     p.add_argument('--out',type=Path,required=True)
     p.add_argument('--only',default='answers,sheet,progress')
     p.add_argument('--ids')
+    p.add_argument('--no-hints',action='store_true',help='Only export neutral progress')
     a=p.parse_args()
     try:
         d=json.loads(a.snapshot.read_text(encoding='utf-8-sig'),object_pairs_hook=unique)
         ids={k.strip() for k in a.ids.split(',')} if a.ids is not None else None
-        report=deliver(d,a.out,a.only,ids)
+        report=deliver(d,a.out,a.only,ids,a.no_hints)
         print(json.dumps(report,ensure_ascii=False))
         return 0 if report['delivered'] else 1
     except (OSError,ValueError) as exc:
