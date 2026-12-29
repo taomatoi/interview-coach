@@ -1,0 +1,4 @@
+interface:
+  display_name: "Interview Coach"
+  short_description: "Prepare, practice unfamiliar questions and review interviews"
+  default_prompt: "Use $interview-coach to show the four prep options and let me choose where to begin."
