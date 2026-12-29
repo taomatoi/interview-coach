@@ -2,7 +2,8 @@ import copy, json, subprocess, sys, zipfile, tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 W=Path(__file__).resolve().parent
-package=W.parent/'dist/interview-coach-v0.5.1.zip'
+from build import materials
+package=W.parent/'dist'/('interview-coach-v'+materials()[0]+'.zip')
 t=tempfile.TemporaryDirectory()
 P=Path(t.name)
 with zipfile.ZipFile(package) as z:
@@ -30,7 +31,7 @@ def ready(n,**kw):
  x=dict(EXAMPLE['items'][0],id=f'Q{n:02d}',question=f'What was your role in step {n}?',angle='use '+str(n),focus='issue '+str(n),evidence_ref='E03 + S'+str(n),story='E03',cue_story='E03',opening='I collected feedback.',answer=f'I collected feedback. I checked item {n}.',facts='I collected feedback. My manager approved. We never measured error rates.',cues=['Five feedback forms'])
  return dict(x,**kw)
 def snap(*rows,**kw):
- return dict(dict(EXAMPLE,brief='15 minute panel. A demo is required.',next='Q02.1',items=list(rows),minutes=4),**kw)
+ return dict(dict(EXAMPLE,brief='15 minute panel. A demo is required.',logistics={'minutes':15,'panel':True,'demo':True},next='Q02.1' if any(z['id']=='Q02.1' for i in rows for z in i.get('probes',[])) else rows[0]['id'],items=list(rows),minutes=4),**kw)
 def trial(kind='main',result='hit',support='none',**kw):return dict(kind=kind,result=result,support=support,**kw)
 def rev(d):return review_plan(check(d))
 a=ready(1,self_check='blocked',priority='Low',practice='Passed twice without hints')
@@ -53,7 +54,7 @@ ok('选故事不是迁移成功',mastery(dict(a,attempts=[trial(kind='select')])
 ok('旧题换说法不自动算迁移',mastery(dict(a,attempts=[trial(kind='transfer')]))=='independent')
 ok('有提示的陌生题不能升级',mastery(dict(a,attempts=[trial(kind='transfer',unseen=True,prompt='New?',support='cue')]))=='supported')
 ok('脱稿新题命中记录迁移',rev(snap(dict(a,attempts=[trial(kind='transfer',unseen=True,prompt='New?')])))['mastery']['Q01']=='transfer')
-ok('追问表现单独可见',mastery(dict(a,attempts=[trial(),trial(kind='probe')]))=='followup')
+ok('追问表现单独可见',mastery(dict(a,probes=[dict(id='Q01.1',question='Who checked?')],attempts=[trial(),trial(kind='probe',probe_id='Q01.1')]))=='followup')
 ok('只有练习文本无可靠信号时建议再次检查',mastery(ready(1,practice='Played once.'))=='reassess')
 for name,attempts in [('不给新题内容',[trial('transfer',unseen=True)]),('原主问冒充陌生题',[trial('transfer',unseen=True,prompt=a['question'])]),('复用迁移题',[trial('transfer',unseen=True,prompt='New?')]*2),('非法评分',[trial(result='good')]),('虚假提示状态',[trial(support='unknown')])]:
  no(name,lambda:check(snap(dict(a,attempts=attempts))))
@@ -102,9 +103,9 @@ no('事实记录变更后旧版本不能直接使用',lambda:check(bad))
 p=ready(2,task='try',private_until_attempt=True,try_at=1,attempts=[trial(result='miss')],probes=[dict(child,prepared=dict(child['prepared'],answer='No measured result.'))],dig={'gap':'Individual use','state':'asking','asked':['Who tried it?','Who checked?']})
 d=snap(p,minutes=6)
 s=portable(d);res=json.loads(s.split('```json')[1].split('```')[0]);u=res['items'][0]
-ok('隐藏稿件不删除面试形式和演示要求',res['brief']==d['brief'])
+ok('隐藏稿件不删除面试形式和演示要求',res['logistics']==d['logistics'] and 'brief' not in res)
 ok('保留时间与追问停点',res['minutes']==6 and res['next']==u['probes'][0]['id'])
-ok('保留补问原文和已用次数',u['dig']==p['dig'] and rev(res)['gaps'][0]['remaining']==1)
+ok('盲答保留补问状态和已用次数，隐藏原文',u['dig']['state']==p['dig']['state'] and len(u['dig']['asked'])==2 and 'Who tried it?' not in s and rev(res)['gaps'][0]['remaining']==1)
 ok('曾经练过的事实保留，不能泄露答案',u['attempts']==p['attempts'] and all(t not in s for t in [p['answer'],p['cues'][0],p['facts'],'No measured result.']))
 ok('重复暂停不清空状态',portable_state(res)==res)
 ok('旧尝试不解除新一轮试答保护',held(p))
@@ -155,4 +156,5 @@ for guide in ('README.md','README.zh-CN.md'):
  ok(guide+' 下载入口指向受测版本',chat_path.name in doc and package.name in doc)
  launch=doc.split(chr(96)*3+'text',1)[1].split(chr(96)*3,1)[0].split('[',1)[0]
  ok(guide+' 启动示例不指定题数',not any(v.isdigit() for v in launch) and not any(w in launch.lower() for w in ('six main','six questions','六道','六个')))
-print('PASS',len(checks))
+print('PASS',len(checks),flush=True)
+subprocess.run([sys.executable,'-S',str(W/'flow.py')],check=True)
