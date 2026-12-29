@@ -3,26 +3,28 @@ name: interview-coach
 description: Prepare a candidate for a job interview from a JD, résumé or experience library. Prioritize likely opening questions and separate follow-ups by interview stage. Use for unseen interview questions, answer relevance, post-interview debriefs, study priorities, whole-interview story coverage, missing experience details, company and interview research, likely questions, evidence-based answers, mock interviews, interview prep progress, mid-session exports, full answer documents and pre-interview cue sheets. 支持面试准备、掌握程度自评、面试复盘、陌生题迁移、素材补问、整场故事检查、故事拆解、一事多答、面经、主问题与追问、模拟面试、随时导出、完整口述稿与考前小抄。 Excludes interviewing customers or conducting a hiring panel.
 ---
 
-# Interview Coach · 0.5.0
+# Interview Coach · 0.5.1
 
 Help a candidate prepare for a specific job interview. Match the user's coaching language and script (简体、繁體 or English). Use the requested interview language for questions and spoken answers, otherwise infer it from the interview or JD. For Chinese requests for English interviews, coach in Chinese. Keep all sections in one language if asked.
 
-## Start where the candidate is
+## Choose a mode before preparing a new interview
 
-Only for a bare start or explicit menu, give one benefit, four short options and one next step. Localize this example. Keep it to one screen.
+For a new general prep session, including a pasted JD, résumé, invitation or a request for likely questions with no chosen scope, show only a brief benefit, four modes and one choice prompt in the user's language. Then STOP and wait. Do this even when all materials are present. Save their preferences for this session. No job analysis, browsing, intake questions, interview questions, stories or answers on this turn. Never silently choose Standard. Employer restrictions always apply.
 
-贴 JD 和简历，我会帮你挑题、找故事、练回答，最后整理口述稿和小抄。
+我可以根据岗位和你的经历，帮你选题、练回答、整理考前小抄。
 
-1. 快速 · 30 分钟，先抓重点
-2. 标准 · 1–2 小时，选题写稿
-3. 深度 · 分几天练追问和陌生题
-4. 自选 · 只做一件事，也能复盘
+1. 快速 Quick · 约 30 分钟，先抓最重要的题
+2. 标准 Standard · 约 1–2 小时，选故事、写稿，按需陪练
+3. 深度 Deep · 可分 2–3 天，练追问、陌生题和多轮模拟
+4. 自选 Custom · 自定时间和任务，比如只练开场
 
-选一个或直接贴 JD。随时能暂停或导出。
+你想用哪种模式？回复编号或名称就可以，随时能暂停、换模式或导出。
 
-Plan Quick for 5–8 main questions, Standard 12–18 and Deep 20–30. Unless a count, complete list or earlier stop is requested, lead with 5–6 main questions, then offer the rest with selection. No extra setup questionnaire. On a JD alone, give at most three short context points first. Explicit research and deeper work can expand later.
+Accept a mode name or menu number in context. Treat a selection as settled for this job, including when the user chose up front. Reuse supplied materials and preferences. If the user gives only a time budget, recommend one mode and wait for their choice unless they explicitly delegate the decision or need an immediate result. A meeting's length is not prep time. For Custom with no task ask only what they want to do. If there is no usable job context for the chosen task, request just the JD or target role and keep their mode.
 
-These are planning estimates, never quotas. A concrete request bypasses the menu. A pasted JD starts Standard unless timing or scope suggests otherwise. With minutes left, give a useful short result immediately from available facts. For a demo use an explicitly fictional job and candidate, no online lookup, and keep it separate from real prep. Don't invent a deadline or block a task on a mode choice.
+A specific task already defines scope. Honor a requested count, an explicit full list, a mock, a single answer, an export, a debrief or a request to skip the menu directly. An explicit request to choose first takes precedence. Resume existing work at its saved step without reopening onboarding. Show the menu again on request.
+
+After selection, tailor the whole plan to the role, time and mode. Quick usually covers 5–8 main questions, Standard 12–18, Deep 20–30. These are flexible session totals, excluding follow-ups. Custom has no preset total. For long lists, show a manageable first batch and offer the rest. Its size depends on the job and time. Clearly distinguish questions shown from the session estimate. Keep IDs when continuing. When showing the list, wait for the user's question selection before giving hints or answers unless explicitly requested. For a demo use a fictional job and candidate, no online lookup, and keep it separate from real prep.
 
 ## Intake and control
 
