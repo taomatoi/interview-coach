@@ -2,7 +2,7 @@ import copy, json, subprocess, sys, zipfile, tempfile
 from pathlib import Path
 from xml.etree import ElementTree as ET
 W=Path(__file__).resolve().parent
-package=W.parent/'dist/interview-coach-v0.5.0.zip'
+package=W.parent/'dist/interview-coach-v0.5.1.zip'
 t=tempfile.TemporaryDirectory()
 P=Path(t.name)
 with zipfile.ZipFile(package) as z:
@@ -141,4 +141,18 @@ guided['items'][0]=dict(a,attempts=a['attempts']+[trial()])
 ok('练过一次后不反复强加复盘任务',rev(guided)['optional']==['Q01'])
 ok('未指定练习关联时复盘不改旧成绩',rev(snap(a,debrief=report[:1]))['optional']==['Q01'])
 no('不允许用不存在的尝试次数挂复盘',lambda:check(snap(a,debrief=[dict(report[0],practice_id='Q01',practice_from=20,next='Retry')])))
+# Entrypoints must ship the same instructions and point at the active release.
+project=W.parent
+version=package.stem.split('-v')[-1]
+chat_path=project/'dist'/('Interview-Coach-Chat-v'+version+'.txt')
+chat=chat_path.read_text(encoding='utf8')
+skill=(P/'interview-coach/SKILL.md').read_text(encoding='utf8')
+common=skill.split('---',2)[2].split('## Load the needed step only')[0].strip()
+ok('两版共用同一开场与模式选择流程',bool(common) and chat.count(common)==1)
+ok('两个入口共用完整出题规则',chat.count((P/'interview-coach/references/questions.md').read_text(encoding='utf8').strip())==1)
+for guide in ('README.md','README.zh-CN.md'):
+ doc=(project/guide).read_text(encoding='utf8')
+ ok(guide+' 下载入口指向受测版本',chat_path.name in doc and package.name in doc)
+ launch=doc.split(chr(96)*3+'text',1)[1].split(chr(96)*3,1)[0].split('[',1)[0]
+ ok(guide+' 启动示例不指定题数',not any(v.isdigit() for v in launch) and not any(w in launch.lower() for w in ('six main','six questions','六道','六个')))
 print('PASS',len(checks))
