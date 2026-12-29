@@ -1,12 +1,12 @@
 # Interview Coach
 
-**English** · [中文使用指南](README.zh-CN.md)　｜　v0.5.0
+**English** · [中文使用指南](README.zh-CN.md)　｜　v0.5.1
 
 **Start with the questions an interviewer might ask. Find the moments in your own work that answer them.**
 
-Share a job description and your résumé. Pick the questions that worry you, then ask for a draft, practice out loud, or go straight to a cheat sheet for the last ten minutes before your interview.
+Share a job description and choose a prep mode. Once you see the questions, decide which ones to handle on your own and which ones to draft or rehearse with the coach.
 
-**[Open the chat TXT](dist/Interview-Coach-Chat-v0.5.0.txt)** · **[Download the installable ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.0.zip)** · [Preview a PDF cheat sheet](examples/Interview-Cheat-Sheet.pdf)
+**[Open the chat TXT](dist/Interview-Coach-Chat-v0.5.1.txt)** · **[Download the installable ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.1.zip)** · [Preview a PDF cheat sheet](examples/Interview-Cheat-Sheet.pdf)
 
 [Quick start](#start) · [Modes](#modes) · [Practice](#practice) · [One story, two answers](#stories) · [Export and resume](#export) · [Debrief](#debrief) · [FAQ](#faq)
 
@@ -18,43 +18,47 @@ Share a job description and your résumé. Pick the questions that worry you, th
 
 | You want to… | Choose | How to start |
 | --- | --- | --- |
-| Try it in a conversation | [Chat TXT](dist/Interview-Coach-Chat-v0.5.0.txt) | Open the link, click **Download raw file ↓**, then attach the TXT to an AI chat that can read files. |
-| Use it regularly in an app that supports skills | [Installable ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.0.zip) | Import this ZIP if your app supports skill packages. For manual setup, unzip it and put the entire `interview-coach/` folder in the app’s skills directory. Activate Interview Coach. |
+| Try it in a conversation | [Chat TXT](dist/Interview-Coach-Chat-v0.5.1.txt) | Open the link, click **Download raw file ↓**, then attach the TXT to an AI chat that can read files. |
+| Use it regularly in an app that supports skills | [Installable ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.1.zip) | Import this ZIP if your app supports skill packages. For manual setup, unzip it and put the entire `interview-coach/` folder in the app’s skills directory. Activate Interview Coach. |
 
 You only need one edition. For installation, use the skill ZIP above. GitHub’s green **Code** button downloads the whole repository.
 
-### Step 2 · Share what you have
+### Step 2 · Gather what you have to send with the prompt
 
-- **Just a job description?** Start with likely questions. Add a real example when you want a personal answer.
+- **Just a job description?** Pick a mode to see likely questions. Add a real example when you want a personal answer.
 - **Have a résumé and an invitation?** Use the résumé you submitted. The round, length, panel and any demo instructions help the coach choose what to ask first.
 - **Already using [Dig and Apply](https://github.com/taomatoi/dig-and-apply)?** Attach `Experience_Library.md` and your story notes. Decisions, contributions and results you cut from a one-page résumé can make a strong interview answer.
 
-### Step 3 · Send this prompt
+### Step 3 · Send this prompt and choose a mode
 
 ```text
 Use Interview Coach to help me prepare for this interview.
-Give me the six main questions I’m most likely to hear in the first round.
-Briefly explain why each matters. Hold the answers and story suggestions
-until I choose what to work on.
+Briefly show me the four prep modes and wait for my choice.
+Then list likely questions and explain why they matter.
+Hold answers and story suggestions until I pick questions.
 
 Job description
 [Paste the job description here]
 ```
 
-**Want to try it without personal files?** After loading either edition, say “Show me a fictional customer training role and a fictional candidate. Start with two likely questions.”
+Even with a complete job description, the coach will wait for you to choose a mode. Reply with its number or name, such as “2” or “Standard”.
+
+**No job description yet?** Choose a mode, then share a target role. To try the workflow without personal files, ask for a fictional role and candidate.
 
 <a name="modes"></a>
 
 ## 02 · Choose how much time to spend
 
-| Mode | Estimated time | What to expect |
-| --- | --- | --- |
-| Quick | 30 minutes | Focus on 5–8 priority questions, short answers and cue cards. |
-| Standard | 1–2 hours | Explore the role, review 12–18 questions and choose which ones to draft or rehearse. |
-| Deep | Over 2–3 days | Work through 20–30 questions in batches, with industry scenarios, follow-ups and mock interviews. |
-| Custom | Your call | Practice an opening, unpack one story, make a cheat sheet or debrief a real interview. |
+| Reply | Estimated time | Main questions per session | What to expect |
+| --- | --- | --- | --- |
+| 1 · Quick | 30 minutes | 5–8 | Focus on the essentials with short answers and cue cards. |
+| 2 · Standard | 1–2 hours | 12–18 | Explore the role, choose stories and draft or rehearse selected answers. |
+| 3 · Deep | Over 2–3 days | 20–30 | Practice industry scenarios, follow-ups and multiple mock interviews. |
+| 4 · Custom | Your call | As needed | Rehearse an opening, unpack one story or make a cheat sheet. |
 
-These ranges cover a whole session. You’ll usually see five or six main questions first. Ask for the full list, skip the menu, change modes or pause at any time.
+**The ranges cover the whole session and exclude follow-ups.** Long lists come in batches. The size of the first batch depends on the job and the time you have. Say “Show the next batch” or “Give me the full list.” Pause or switch modes anytime.
+
+If you already know your mode, start with “Use Standard for this role.” A specific question count, a single task or a request to resume saved progress also lets you go straight to work.
 
 <a name="practice"></a>
 

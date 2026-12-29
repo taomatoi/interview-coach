@@ -1,12 +1,12 @@
 # Interview Coach
 
-[English](README.md) · **简体中文**　｜　v0.5.0
+[English](README.md) · **简体中文**　｜　v0.5.1
 
 **拿到面试邀请后，先弄清楚对方最可能问什么，再从你做过的事里找答案。**
 
-把职位描述（JD）和简历发给 Interview Coach。先看主问题，挑出最担心的几道，再决定要口述稿、陪练，还是只要一张考前小抄。
+贴上职位描述（JD），选一种适合你的准备模式。看过题单后，再决定哪些题自己准备、哪些需要口述稿或陪练。
 
-**[打开聊天版 TXT](dist/Interview-Coach-Chat-v0.5.0.txt)**　·　**[下载安装版 ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.0.zip)**　·　[预览小抄 PDF](examples/Interview-Cheat-Sheet.pdf)
+**[打开聊天版 TXT](dist/Interview-Coach-Chat-v0.5.1.txt)**　·　**[下载安装版 ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.1.zip)**　·　[预览小抄 PDF](examples/Interview-Cheat-Sheet.pdf)
 
 [快速开始](#start) · [四种模式](#modes) · [选题与陪练](#practice) · [一事多答](#stories) · [导出与续练](#export) · [面试后复盘](#debrief) · [常见问题](#faq)
 
@@ -18,42 +18,47 @@
 
 | 你想怎么用 | 选哪个 | 怎么开始 |
 | --- | --- | --- |
-| 直接在 AI 对话里试一次 | [聊天版 TXT](dist/Interview-Coach-Chat-v0.5.0.txt) | 打开链接，点右上角的 **Download raw file ↓**，把下载的 TXT 作为附件发到能读取文件的对话里。 |
-| 在支持技能的工具里反复使用 | [安装版 ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.0.zip) | 如果工具支持导入技能包，直接导入这个 ZIP。手动安装时，解压后将整个 `interview-coach/` 放入工具的技能目录，再启用 Interview Coach。 |
+| 直接在 AI 对话里试一次 | [聊天版 TXT](dist/Interview-Coach-Chat-v0.5.1.txt) | 打开链接，点右上角的 **Download raw file ↓**，把下载的 TXT 作为附件发到能读取文件的对话里。 |
+| 在支持技能的工具里反复使用 | [安装版 ZIP](https://github.com/taomatoi/interview-coach/raw/refs/heads/main/dist/interview-coach-v0.5.1.zip) | 如果工具支持导入技能包，直接导入这个 ZIP。手动安装时，解压后将整个 `interview-coach/` 放入工具的技能目录，再启用 Interview Coach。 |
 
 两种版本选一个就够了。安装时请用上面的技能包。GitHub 绿色 **Code** 按钮里的 ZIP 包含整个仓库。
 
-### 第二步　发你手头有的材料
+### 第二步　准备材料，和下面的启动提示一起发
 
-- **只有 JD**　可以先看题单。要写个人答案时，再补一段真实经历。
+- **只有 JD**　选好模式后就能看题单。要写个人答案时，再补一段真实经历。
 - **有简历和面试邀请**　优先用投递时的那版简历。邀请里的轮次、时长、面试官和演示要求会影响选题。
 - **用过 [Dig and Apply](https://github.com/taomatoi/dig-and-apply)**　把 `Experience_Library.md` 和故事笔记一起附上。简历上放不下的决策、分工和结果，也可以用来回答问题。
 
-### 第三步　复制这一段
+### 第三步　复制这段话，先选模式
 
 ```text
 请用 Interview Coach 帮我准备这场面试。
-先用英文列出最可能被问到的 6 道主问题，用中文简短说明为什么重要。
-先别给答案和故事提示，等我选题。
+先简短介绍四种准备模式，等我选好再出题。
+出题时用英文提问，用中文说明重点。
+先别给答案或故事提示，等我选题。
 
 职位描述
 [在这里粘贴 JD]
 ```
 
-**还没有 JD？** 上传聊天版或启用安装版后，发“用一个虚构的客户培训岗位演示一下，先给我两道题”。全程可以只用虚构材料。
+第一条回复会让你选模式。即使你已经贴了完整 JD，教练也会先等你选。回复编号或名称就行，例如“2，标准模式”。
+
+**还没有 JD？** 可以先选模式，再告诉教练目标岗位。只想体验流程，也可以用虚构岗位和经历。
 
 <a name="modes"></a>
 
 ## 02　按剩余时间选模式
 
-| 模式 | 参考时间 | 适合怎么准备 |
-| --- | --- | --- |
-| Quick 快速 | 约 30 分钟 | 聚焦 5–8 道主问，用短答和小抄过一遍重点。 |
-| Standard 标准 | 约 1–2 小时 | 了解岗位，准备 12–18 道主问，从中选题写稿或陪练。 |
-| Deep 深度 | 分 2–3 天 | 分批看 20–30 道主问，练行业情境、追问和多轮模拟。 |
-| Custom 自选 | 自己定 | 只练开场、拆一个故事、做一张小抄，或复盘刚结束的面试。 |
+| 回复 | 参考时间 | 整轮主问题参考量 | 适合怎么准备 |
+| --- | --- | --- | --- |
+| 1 · 快速 Quick | 约 30 分钟 | 5–8 道 | 抓重点，用短答和小抄快速过一遍。 |
+| 2 · 标准 Standard | 约 1–2 小时 | 12–18 道 | 了解岗位，选故事、写稿，按需陪练。 |
+| 3 · 深度 Deep | 可分 2–3 天 | 20–30 道 | 练行业情境、深入追问和多轮模拟。 |
+| 4 · 自选 Custom | 自己定 | 按需 | 只练开场、拆一个故事，或做一张小抄。 |
 
-这些是整轮准备的参考范围。默认先看 5–6 道主问。想直接看完整题单、跳过菜单、切换模式或暂停，随时说就可以。
+**表里的数字指整轮准备，追问另算。** 长题单会分批展示，首批题量随岗位和时间调整。说“继续看下一批”或“一次给我完整题单”就可以。随时能暂停或换模式。
+
+如果你已经选好模式，第一条消息就可以说“用标准模式准备这个岗位”。明确指定题数、只做一项任务或上传进度续练时，教练会按要求继续，无需再选。
 
 <a name="practice"></a>
 
